@@ -12,13 +12,22 @@ from ops import Object
 
 if TYPE_CHECKING:
     from charm import CharmedEtcdBenchmarkOperatorCharm
+from charms.data_platform_libs.v1.data_interfaces import (
+    DataContractV1,
+    RequirerCommonModel,
+    RequirerDataContractV1,
+    ResourceCreatedEvent,
+    ResourceEndpointsChangedEvent,
+    ResourceProviderModel,
+    ResourceRequirerEventHandler,
+    build_model,
+)
+
 from events.tls import get_common_name_from_chain
-from charms.data_platform_libs.v1.data_interfaces import RequirerCommonModel, ResourceProviderModel, \
-    ResourceRequirerEventHandler, ResourceEndpointsChangedEvent, ResourceCreatedEvent, RequirerDataContractV1, \
-    build_model, DataContractV1
-from literals import ETCD_DATA_DIR
+from literals import BENCHMARK_KEY_PREFIX, ETCD_DATA_DIR
 
 logger = logging.getLogger(__name__)
+
 
 class EtcdRequires(Object):
     def __init__(self, charm: "CharmedEtcdBenchmarkOperatorCharm"):
@@ -50,8 +59,11 @@ class EtcdRequires(Object):
         """Return the client requests for the etcd requirer interface."""
         return [
             RequirerCommonModel(
-                resource="/",
-                mtls_cert=self.charm.tls_events.get_certificate_of_common_name(self.charm.tls_events.common_name) or "",
+                resource=BENCHMARK_KEY_PREFIX,
+                mtls_cert=self.charm.tls_events.get_certificate_of_common_name(
+                    self.charm.tls_events.common_name
+                )
+                or "",
             )
         ]
 
@@ -137,7 +149,7 @@ class EtcdRequires(Object):
         self.etcd_interface.interface.write_model(self.etcd_relation.id, local_model)
 
     def _on_endpoints_changed(
-            self, event: ResourceEndpointsChangedEvent[ResourceProviderModel]
+        self, event: ResourceEndpointsChangedEvent[ResourceProviderModel]
     ) -> None:
         """Handle etcd client relation data changed event."""
         response = event.response
@@ -158,4 +170,3 @@ class EtcdRequires(Object):
 
         Path(ETCD_DATA_DIR).mkdir(parents=True, exist_ok=True)
         Path(f"{ETCD_DATA_DIR}/ca.pem").write_text(response.tls_ca)
-

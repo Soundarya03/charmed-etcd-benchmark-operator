@@ -4,8 +4,6 @@
 
 from enum import Enum
 
-from data_platform_helpers.advanced_statuses import StatusObject
-
 
 class CharmStatuses(Enum):
     """Collection of possible statuses for the charm."""

@@ -7,8 +7,12 @@ import socket
 from typing import TYPE_CHECKING
 
 import ops
-from charmlibs.interfaces.tls_certificates import TLSCertificatesRequiresV4, CertificateRequestAttributes, \
-    CertificateAvailableEvent, Certificate
+from charmlibs.interfaces.tls_certificates import (
+    Certificate,
+    CertificateAvailableEvent,
+    CertificateRequestAttributes,
+    TLSCertificatesRequiresV4,
+)
 from ops import Object
 
 if TYPE_CHECKING:
@@ -16,11 +20,12 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+
 class RefreshTLSCertificatesEvent(ops.EventBase):
     """Event for refreshing peer TLS certificates."""
 
-class TLSEvents(Object):
 
+class TLSEvents(Object):
     refresh_tls_certificates_event = ops.EventSource(RefreshTLSCertificatesEvent)
 
     def __init__(self, charm: "CharmedEtcdBenchmarkOperatorCharm"):
@@ -47,7 +52,6 @@ class TLSEvents(Object):
     def common_name(self) -> str:
         """Return the common names for the client certificates."""
         return "client1.etcd-benchmark-charm"
-
 
     @property
     def send_ca_option(self) -> bool:

@@ -11,11 +11,10 @@ import logging
 import os
 import subprocess
 
-import ops
 from typing_extensions import override
 
 from core.workload import WorkloadBase
-from literals import CLIENT_CERT_PATH, CLIENT_KEY_PATH, CA_CERT_PATH
+from literals import BENCHMARK_KEY_PREFIX, CA_CERT_PATH, CLIENT_CERT_PATH, CLIENT_KEY_PATH
 
 logger = logging.getLogger(__name__)
 
@@ -30,17 +29,21 @@ class EtcdBenchmarkWorkload(WorkloadBase):
     @override
     def start(self) -> None:
         """Start the workload."""
-        logger.info(f"Benchmarking tool should be available. Checking...")
-        help_text = subprocess.run([self.benchmark_tool, "--help"], capture_output=True, check=True)
+        logger.info("Benchmarking tool should be available. Checking...")
+        help_text = subprocess.run(
+            [self.benchmark_tool, "--help"], capture_output=True, check=True
+        )
         logger.debug(f"Benchmark health check successful: {help_text.stdout}")
 
-    def run(self, key_prefix: str, end_key: str, endpoints: str) -> str:
-        """Run `benchmark txn-mixed` command"""
-        logger.info(f"Preparing to run benchmark put command...")
-        put_benchmark = subprocess.check_output([self.benchmark_tool,
+    def run(self, endpoints: str) -> str:
+        """Run `benchmark txn-mixed` command."""
+        logger.info("Preparing to run benchmark put command...")
+        put_benchmark = subprocess.check_output(
+            [
+                self.benchmark_tool,
                 "txn-mixed",
-                key_prefix,
-                "--end-key", end_key,
+                "--prefix",
+                BENCHMARK_KEY_PREFIX,
                 "--endpoints",
                 endpoints,
                 "--cert",
@@ -48,7 +51,8 @@ class EtcdBenchmarkWorkload(WorkloadBase):
                 "--key",
                 CLIENT_KEY_PATH,
                 "--cacert",
-                CA_CERT_PATH])
-        logger.info(f"Benchmark put command successful: {put_benchmark.decode("utf-8").strip()}")
+                CA_CERT_PATH,
+            ]
+        )
+        logger.info(f"Benchmark put command successful: {put_benchmark.decode('utf-8').strip()}")
         return put_benchmark.decode("utf-8").strip()
-
